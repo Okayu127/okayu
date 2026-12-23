@@ -1,0 +1,1139 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEVEL UP TODO</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:22px 14px 45px;
+  background:#0b1120;color:#e5edf9;
+  font-family:Arial,"Hiragino Kaku Gothic ProN",sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{width:100%;max-width:480px;margin:auto}
+.header{margin-bottom:22px}
+.header h1{margin:0;font-size:25px;letter-spacing:2px}
+.subtitle{color:#8493ad;font-size:12px;margin-top:5px}
+.card{
+  background:#151f33;border:1px solid #263650;
+  border-radius:17px;padding:17px;margin-bottom:15px;
+}
+.section-title{font-size:14px;font-weight:bold;margin-bottom:13px}
+.level-row{display:flex;justify-content:space-between;align-items:center}
+.level-number{font-size:32px;font-weight:bold;color:#60a5fa}
+.small{color:#91a2bd;font-size:12px}
+.progress-bg{
+  height:9px;background:#26344b;border-radius:20px;
+  overflow:hidden;margin-top:12px
+}
+.progress-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,#3b82f6,#67e8f9);
+  border-radius:20px;transition:width .3s
+}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:15px}
+.stat{background:#1c2a42;border-radius:11px;padding:11px 5px;text-align:center}
+.stat strong{display:block;font-size:19px;margin-bottom:4px}
+.stat span{font-size:10px;color:#9aabc5}
+input{
+  min-width:0;flex:1;padding:12px;background:#0e182a;
+  border:1px solid #33445f;border-radius:10px;color:white;outline:none
+}
+input:focus{border-color:#60a5fa}
+.task-input,.partner-name-edit{display:flex;gap:8px}
+.primary-btn{
+  border:none;background:#2563eb;color:white;
+  padding:0 16px;border-radius:10px;font-weight:bold
+}
+.primary-btn:hover{background:#3b82f6}
+.task-list{margin-top:15px}
+.task{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 2px;border-bottom:1px solid #263650
+}
+.task:last-child{border-bottom:none}
+.task input{flex:none;width:19px;height:19px;accent-color:#3b82f6}
+.task-name{flex:1;overflow-wrap:anywhere;font-size:14px}
+.task.done .task-name{color:#71819b;text-decoration:line-through}
+.delete-btn{border:none;background:transparent;color:#8293ae;font-size:18px}
+.delete-btn:hover{color:#fb7185}
+.empty{text-align:center;padding:20px 5px;color:#8191aa;font-size:13px}
+
+/* パートナー */
+.partner-card{text-align:center}
+.partner-art{width:190px;height:165px;display:block;margin:4px auto 0}
+.partner-art svg{width:100%;height:100%;overflow:visible}
+.partner-name{font-size:19px;font-weight:bold;margin-top:5px}
+.partner-stage{font-size:10px;color:#60a5fa;letter-spacing:2px;margin-top:5px}
+.partner-status{color:#a9bad3;font-size:12px;margin-top:9px}
+.speech{
+  background:#1d2d47;border-radius:12px;padding:12px;
+  margin-top:14px;color:#dbeafe;font-size:13px;min-height:43px;
+  transition:background .3s
+}
+.speech.encouragement{background:#253b5d}
+.partner-name-edit{margin-top:13px}
+.partner-name-edit button{
+  border:none;background:#334968;color:white;
+  border-radius:9px;padding:0 12px;font-size:12px
+}
+.customize-btn,.reward-btn{
+  width:100%;padding:12px;margin-top:12px;
+  background:#1e3a5f;color:#bfdbfe;
+  border:1px solid #3b6090;border-radius:11px;font-weight:bold
+}
+.reward-btn{background:#263a59;color:#dbeafe;border-color:#3d5577}
+.reward-btn:disabled{opacity:.4;cursor:not-allowed}
+.customize-panel{display:none;margin-top:15px;text-align:left}
+.customize-panel.open{display:block}
+.custom-group{margin-top:17px}
+.custom-label{font-size:12px;color:#a9bad3;margin-bottom:9px}
+.options{display:flex;flex-wrap:wrap;gap:9px}
+.color-option{
+  width:39px;height:39px;border-radius:50%;
+  border:3px solid #40516c;cursor:pointer
+}
+.color-option.selected{outline:2px solid #93c5fd;outline-offset:3px}
+.color-option.locked{opacity:.35}
+.part-option{
+  border:1px solid #3b4c68;background:#1d2b42;
+  color:#e1eaf8;border-radius:10px;padding:10px 12px;
+  min-width:68px;font-size:12px
+}
+.part-option.selected{border-color:#60a5fa;background:#264a75}
+.part-option.locked{opacity:.4}
+.lock-text{font-size:10px;display:block;color:#94a3b8;margin-top:4px}
+.mission{
+  border:1px solid #65522b;background:#29251b;
+  border-radius:12px;padding:12px;margin-top:13px;
+  font-size:12px;color:#f6d98b
+}
+
+/* 勉強タイマー */
+.timer-display{
+  font-size:43px;font-weight:bold;letter-spacing:2px;
+  text-align:center;color:#93c5fd;
+  font-variant-numeric:tabular-nums;margin:15px 0
+}
+.timer-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.timer-tab{
+  border:1px solid #3b4c68;background:#1c2a42;
+  color:#a9bad3;padding:10px;border-radius:9px
+}
+.timer-tab.active{background:#264a75;color:white;border-color:#60a5fa}
+.timer-controls{display:flex;gap:8px;margin-top:12px}
+.timer-controls button{flex:1;padding:12px;border-radius:10px;border:none;font-weight:bold}
+.start-btn{background:#2563eb;color:white}
+.pause-btn{background:#334968;color:white}
+.reset-btn{background:#26344b;color:#cbd5e1}
+.timer-settings{display:flex;gap:8px;align-items:center;margin-top:12px}
+.timer-settings input{width:85px;flex:none;text-align:center}
+.timer-settings button{
+  padding:10px;border:1px solid #3b4c68;
+  background:#263a59;color:white;border-radius:9px
+}
+.study-info{
+  background:#1c2a42;border-radius:10px;
+  padding:12px;margin-top:13px;font-size:12px;
+  color:#a9bad3;line-height:1.8
+}
+.study-info strong{color:#93c5fd}
+.timer-status{text-align:center;color:#93c5fd;font-size:12px;margin-top:8px}
+.chest{text-align:center;font-size:31px;margin-bottom:5px}
+.footer{text-align:center;color:#64748b;font-size:10px;margin-top:22px}
+
+@media(max-width:360px){
+  .task-input{flex-direction:column}
+  .primary-btn{padding:12px}
+  .timer-display{font-size:35px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="header">
+  <h1>LEVEL UP TODO</h1>
+  <div class="subtitle">Small steps, big progress.</div>
+</header>
+
+<!-- プレイヤー情報 -->
+<section class="card">
+  <div class="level-row">
+    <div>
+      <div class="small">PLAYER LEVEL</div>
+      <div class="level-number">Lv.<span id="level">1</span></div>
+    </div>
+    <div style="text-align:right">
+      <div class="small">TOTAL XP</div>
+      <strong id="totalXP">0 XP</strong>
+    </div>
+  </div>
+  <div class="progress-bg"><div class="progress-fill" id="xpBar"></div></div>
+  <div class="small" id="xpText">0 / 100 XP</div>
+  <div class="stats">
+    <div class="stat"><strong id="streak">0</strong><span>連続記録</span></div>
+    <div class="stat"><strong id="completed">0</strong><span>達成タスク</span></div>
+    <div class="stat"><strong id="remaining">0</strong><span>残りタスク</span></div>
+  </div>
+  <div id="missionArea"></div>
+</section>
+
+<!-- 勉強タイマー -->
+<section class="card">
+  <div class="section-title">STUDY TIMER</div>
+  <div class="timer-tabs">
+    <button class="timer-tab active" id="stopwatchTab" onclick="switchTimerMode('stopwatch')">⏱ ストップウォッチ</button>
+    <button class="timer-tab" id="countdownTab" onclick="switchTimerMode('countdown')">⌛ 集中タイマー</button>
+  </div>
+
+  <div class="timer-display" id="timerDisplay">00:00:00</div>
+  <div class="timer-status" id="timerStatus">勉強を始めよう！</div>
+
+  <div class="timer-settings" id="timerSettings" style="display:none">
+    <span class="small">時間設定（分）</span>
+    <input type="number" id="timerMinutes" min="1" max="180" value="25">
+    <button onclick="applyTimerSetting()">設定</button>
+  </div>
+
+  <div class="timer-controls">
+    <button class="start-btn" id="timerStart" onclick="startStudy()">▶ スタート</button>
+    <button class="pause-btn" onclick="pauseStudy()">Ⅱ 一時停止</button>
+    <button class="reset-btn" onclick="resetStudy()">↻ リセット</button>
+  </div>
+
+  <div class="study-info">
+    今日の勉強時間：<strong id="todayStudy">0分</strong><br>
+    累計勉強時間：<strong id="totalStudy">0時間 0分</strong><br>
+    勉強で獲得したXP：<strong id="studyXP">0 XP</strong><br>
+    <span id="studyRewardInfo">勉強1分ごとに +2 XP！</span>
+  </div>
+</section>
+
+<!-- パートナー -->
+<section class="card partner-card">
+  <div class="section-title">YOUR PARTNER</div>
+  <svg id="partnerArt" class="partner-art" viewBox="0 0 200 160" role="img" aria-label="キツネのようなパートナー"></svg>
+  <div class="partner-name" id="partnerName">ルミ</div>
+  <div class="partner-stage" id="partnerStage">PARTNER / STAGE 1</div>
+  <div class="partner-status" id="partnerStatus"></div>
+  <div class="speech" id="speech">一緒に頑張ろう！</div>
+
+  <div class="partner-name-edit">
+    <input id="newPartnerName" maxlength="12" placeholder="名前を変更">
+    <button onclick="changePartnerName()">変更</button>
+  </div>
+
+  <button class="customize-btn" onclick="toggleCustomize()">✨ パートナーをカスタマイズ</button>
+  <div class="customize-panel" id="customizePanel">
+    <div class="small">レベル5ごとに新しいパーツが解放されるよ！</div>
+    <div class="custom-group">
+      <div class="custom-label">BODY COLOR / 体の色</div>
+      <div class="options" id="bodyColors"></div>
+    </div>
+    <div class="custom-group">
+      <div class="custom-label">EYE COLOR / 目の色</div>
+      <div class="options" id="eyeColors"></div>
+    </div>
+    <div class="custom-group">
+      <div class="custom-label">ACCESSORY / アクセサリー</div>
+      <div class="options" id="accessories"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TODO -->
+<section class="card">
+  <div class="section-title">MY TASKS</div>
+  <div class="task-input">
+    <input id="taskInput" placeholder="やることを入力" aria-label="やることを入力">
+    <button class="primary-btn" onclick="addTask()">追加</button>
+  </div>
+  <div class="task-list" id="taskList"></div>
+  <div class="small" id="taskCount"></div>
+</section>
+
+<!-- デイリーボーナス -->
+<section class="card">
+  <div class="section-title">DAILY BONUS</div>
+  <div class="small">毎日ログインして経験値を獲得しよう！</div>
+  <button class="reward-btn" id="dailyBtn" onclick="dailyBonus()">🎁 デイリーボーナス +20 XP</button>
+</section>
+
+<!-- 宝箱 -->
+<section class="card">
+  <div class="section-title">TREASURE CHEST</div>
+  <div class="chest">🎁</div>
+  <div class="small" id="chestText">次の宝箱まで 200 XP</div>
+  <div class="progress-bg"><div class="progress-fill" id="chestBar"></div></div>
+  <button class="reward-btn" id="chestBtn" onclick="openChest()">宝箱を開ける</button>
+</section>
+
+<div class="footer">YOUR DAILY PROGRESS IS YOUR POWER.</div>
+</div>
+
+<script>
+// ========================================
+// 1. データと保存
+// ========================================
+
+const STORAGE_KEY = "levelUpTodoAnimalV2";
+
+let data = {
+  tasks:[],
+  level:1,
+  xp:0,
+  totalXP:0,
+  streak:0,
+  lastCompletedDate:"",
+  lastDaily:"",
+  completed:0,
+  evolutionStage:1,
+  partnerName:"ルミ",
+  customName:false,
+  missionCount:0,
+  missionDone:true,
+  chestCount:0,
+  partnerParts:{
+    color:"#0284c7",
+    eyeColor:"#0f172a",
+    accessory:"none"
+  },
+  totalStudySeconds:0,
+  todayStudySeconds:0,
+  studyDate:"",
+  studyXP:0
+};
+
+function load(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    if(saved){
+      const parsed=JSON.parse(saved);
+      data={...data,...parsed};
+      data.tasks=Array.isArray(parsed.tasks)?parsed.tasks:[];
+      data.partnerParts={
+        color:"#0284c7",
+        eyeColor:"#0f172a",
+        accessory:"none",
+        ...(parsed.partnerParts||{})
+      };
+    }
+  }catch(e){
+    console.log("保存データを読み込めませんでした");
+  }
+
+  if(data.studyDate!==today()){
+    data.todayStudySeconds=0;
+    data.studyDate=today();
+  }
+
+  data.evolutionStage=getStage(data.level);
+}
+
+function save(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  }catch(e){
+    console.log("保存できませんでした");
+  }
+}
+
+function today(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+// ========================================
+// 2. レベルと進化
+// ========================================
+
+function getStage(level){
+  if(level>=10)return 3;
+  if(level>=5)return 2;
+  return 1;
+}
+
+function updateEvolution(){
+  const newStage=getStage(data.level);
+
+  if(newStage>data.evolutionStage){
+    data.evolutionStage=newStage;
+
+    const names={2:"ルミフォックス",3:"ルミフェンリル"};
+
+    if(!data.customName)data.partnerName=names[newStage];
+
+    speak("進化したよ！新しい姿を見てね！","happy");
+  }
+}
+
+function gainXP(amount){
+  if(amount<=0){
+    save();
+    render();
+    return;
+  }
+
+  data.totalXP+=amount;
+  data.xp+=amount;
+
+  while(data.xp>=100){
+    if(data.level%5===0 && !data.missionDone){
+      data.xp=99;
+      break;
+    }
+
+    data.xp-=100;
+    data.level++;
+    data.missionCount=0;
+    data.missionDone=true;
+
+    updateEvolution();
+
+    if(data.level%5===0){
+      data.missionDone=false;
+      speak("レベル"+data.level+"！特別ミッション開始！","excited");
+    }else{
+      speak("レベルアップ！レベル"+data.level+"！","happy");
+    }
+  }
+
+  save();
+  render();
+}
+
+// ========================================
+// 3. パートナーのセリフと表情
+// ========================================
+
+const praiseMessages=[
+  "すごい！今日も一歩前進だね！",
+  "きみならできるって信じてたよ！",
+  "一緒に頑張れてうれしいな！",
+  "えらいえらい！次も応援してるよ！",
+  "今日のきみ、とってもかっこいいよ！",
+  "小さな努力も大切な成長だね！",
+  "やったね！ぼくまでうれしくなっちゃう！"
+];
+
+const studyMessages=[
+  "集中できていてすごいね！",
+  "その調子！少しずつ進んでいるよ！",
+  "ぼくも隣で応援しているよ！",
+  "頑張っている姿、ちゃんと見てるよ！",
+  "焦らなくて大丈夫。一歩ずつ進もう！",
+  "今日の努力はきっと力になるよ！",
+  "あと少し！無理せず自分のペースでね！",
+  "勉強時間が増えてきたね！すごい！"
+];
+
+const expressions=["normal","happy","wink","excited","sleepy"];
+
+let currentExpression="normal";
+let speechTimeout=null;
+
+function speak(message,expression="happy"){
+  const box=document.getElementById("speech");
+  box.textContent=message;
+  box.classList.add("encouragement");
+  currentExpression=expression;
+  drawPartner();
+
+  clearTimeout(speechTimeout);
+  speechTimeout=setTimeout(()=>{
+    box.classList.remove("encouragement");
+  },7000);
+}
+
+function randomPraise(){
+  const message=praiseMessages[Math.floor(Math.random()*praiseMessages.length)];
+  speak(message,"happy");
+}
+
+// 勉強中や待機中に定期的に表情を変更
+let lastExpressionChange=Date.now();
+
+function partnerActivity(){
+  const now=Date.now();
+  const isStudying=studyRunning;
+
+  // 25秒ごとに勉強中の応援
+  const interval=isStudying?25000:40000;
+
+  if(now-lastExpressionChange<interval)return;
+
+  lastExpressionChange=now;
+
+  const choices=isStudying
+    ?["happy","wink","excited","normal"]
+    :["normal","happy","sleepy","wink"];
+
+  currentExpression=choices[Math.floor(Math.random()*choices.length)];
+  drawPartner();
+
+  if(isStudying){
+    const message=studyMessages[Math.floor(Math.random()*studyMessages.length)];
+    speak(message,currentExpression);
+  }else{
+    const idleMessages=[
+      "次のタスクも一緒に頑張ろう！",
+      "今日はどんなことに挑戦する？",
+      "きみのペースで大丈夫だよ！",
+      "いつも頑張っていてえらいね！",
+      "ぼくはいつでも応援しているよ！"
+    ];
+
+    const message=idleMessages[Math.floor(Math.random()*idleMessages.length)];
+    document.getElementById("speech").textContent=message;
+  }
+}
+
+// ========================================
+// 4. タスク機能
+// ========================================
+
+function addTask(){
+  const input=document.getElementById("taskInput");
+  const text=input.value.trim();
+  if(!text)return;
+
+  data.tasks.push({
+    id:Date.now()+Math.random(),
+    text,
+    done:false,
+    rewarded:false
+  });
+
+  input.value="";
+  save();
+  render();
+  input.focus();
+}
+
+function toggleTask(id){
+  const task=data.tasks.find(t=>t.id===id);
+  if(!task)return;
+
+  task.done=!task.done;
+
+  if(task.done&&!task.rewarded){
+    task.rewarded=true;
+    data.completed++;
+    updateStreak();
+
+    let reward=10;
+
+    if(studyRunning){
+      reward+=10;
+      speak("勉強中にタスク達成！追加ボーナスもゲット！","excited");
+    }else if(Math.random()<0.2){
+      reward+=10;
+      speak("ラッキー！ボーナス経験値も獲得！","excited");
+    }else{
+      randomPraise();
+    }
+
+    gainXP(reward);
+
+    if(!data.missionDone&&data.level%5===0){
+      data.missionCount++;
+
+      if(data.missionCount>=3){
+        data.missionDone=true;
+        speak("特別ミッションクリア！すごい！","excited");
+        gainXP(0);
+      }
+    }
+  }
+
+  save();
+  render();
+}
+
+function deleteTask(id){
+  data.tasks=data.tasks.filter(t=>t.id!==id);
+  save();
+  render();
+}
+
+function updateStreak(){
+  const current=today();
+  if(data.lastCompletedDate===current)return;
+
+  const yesterday=new Date();
+  yesterday.setDate(yesterday.getDate()-1);
+
+  const y=`${yesterday.getFullYear()}-${String(yesterday.getMonth()+1).padStart(2,"0")}-${String(yesterday.getDate()).padStart(2,"0")}`;
+
+  data.streak=data.lastCompletedDate===y?data.streak+1:1;
+  data.lastCompletedDate=current;
+
+  if(data.streak===5||data.streak===10){
+    speak("連続記録ボーナス！ +20 XP！","excited");
+    gainXP(20);
+  }
+}
+
+// ========================================
+// 5. ミッション
+// ========================================
+
+function updateMission(){
+  const area=document.getElementById("missionArea");
+
+  if(data.level%5===0&&!data.missionDone){
+    area.innerHTML=`
+      <div class="mission">
+        <strong>⭐ SPECIAL MISSION</strong><br>
+        タスクを3つ達成しよう！<br>
+        進行状況：${Math.min(data.missionCount,3)} / 3
+      </div>`;
+  }else{
+    area.innerHTML="";
+  }
+}
+
+// ========================================
+// 6. デイリーボーナス
+// ========================================
+
+function dailyBonus(){
+  if(data.lastDaily===today())return;
+
+  data.lastDaily=today();
+  speak("デイリーボーナス！今日も一緒に頑張ろう！","excited");
+  gainXP(20);
+}
+
+// ========================================
+// 7. 宝箱
+// ========================================
+
+function openChest(){
+  const available=Math.floor(data.totalXP/200)-data.chestCount;
+  if(available<=0)return;
+
+  data.chestCount++;
+  speak("宝箱から50 XPをゲット！","excited");
+  gainXP(50);
+}
+
+// ========================================
+// 8. カスタマイズ
+// ========================================
+
+const customization={
+  colors:[
+    {value:"#0284c7",name:"ブルー",level:1},
+    {value:"#f472b6",name:"ピンク",level:5},
+    {value:"#a78bfa",name:"パープル",level:10},
+    {value:"#22c55e",name:"グリーン",level:15},
+    {value:"#facc15",name:"ゴールド",level:20}
+  ],
+  eyes:[
+    {value:"#0f172a",name:"ブラック",level:1},
+    {value:"#38bdf8",name:"ブルー",level:5},
+    {value:"#a78bfa",name:"パープル",level:10},
+    {value:"#facc15",name:"ゴールド",level:15}
+  ],
+  accessories:[
+    {value:"none",name:"なし",level:1},
+    {value:"ribbon",name:"🎀 リボン",level:5},
+    {value:"crown",name:"👑 王冠",level:10},
+    {value:"star",name:"⭐ 星",level:15}
+  ]
+};
+
+function toggleCustomize(){
+  document.getElementById("customizePanel").classList.toggle("open");
+}
+
+function selectPart(category,value,level){
+  if(data.level<level){
+    speak("あと少しレベルアップしよう！","normal");
+    return;
+  }
+
+  data.partnerParts[category]=value;
+  save();
+  drawPartner();
+  renderCustomization();
+  speak("新しい姿になったよ！似合ってる？","happy");
+}
+
+function renderCustomization(){
+  const p=data.partnerParts;
+
+  document.getElementById("bodyColors").innerHTML=
+    customization.colors.map(item=>{
+      const locked=data.level<item.level;
+      const selected=p.color===item.value;
+      return `
+        <button class="color-option ${locked?"locked":""} ${selected?"selected":""}"
+          style="background:${item.value}"
+          title="${item.name}${locked?" Lv."+item.level+"で解放":""}"
+          aria-label="${item.name}"
+          ${locked?"":`onclick="selectPart('color','${item.value}',${item.level})"`}>
+          ${locked?"🔒":""}
+        </button>`;
+    }).join("");
+
+  document.getElementById("eyeColors").innerHTML=
+    customization.eyes.map(item=>{
+      const locked=data.level<item.level;
+      const selected=p.eyeColor===item.value;
+      return `
+        <button class="color-option ${locked?"locked":""} ${selected?"selected":""}"
+          style="background:${item.value}"
+          title="${item.name}${locked?" Lv."+item.level+"で解放":""}"
+          aria-label="${item.name}"
+          ${locked?"":`onclick="selectPart('eyeColor','${item.value}',${item.level})"`}>
+          ${locked?"🔒":""}
+        </button>`;
+    }).join("");
+
+  document.getElementById("accessories").innerHTML=
+    customization.accessories.map(item=>{
+      const locked=data.level<item.level;
+      const selected=p.accessory===item.value;
+      return `
+        <button class="part-option ${locked?"locked":""} ${selected?"selected":""}"
+          ${locked?"":`onclick="selectPart('accessory','${item.value}',${item.level})"`}>
+          ${item.name}
+          ${locked?`<span class="lock-text">🔒 Lv.${item.level}</span>`:""}
+        </button>`;
+    }).join("");
+}
+
+// ========================================
+// 9. 名前変更
+// ========================================
+
+function changePartnerName(){
+  const input=document.getElementById("newPartnerName");
+  const name=input.value.trim();
+  if(!name)return;
+
+  data.partnerName=name;
+  data.customName=true;
+  input.value="";
+
+  save();
+  drawPartner();
+  speak("これからもよろしくね！","happy");
+}
+
+// ========================================
+// 10. パートナーの見た目
+// ========================================
+
+function drawPartner(){
+  const stage=data.evolutionStage;
+  const art=document.getElementById("partnerArt");
+
+  document.getElementById("partnerName").textContent=data.partnerName;
+  document.getElementById("partnerStage").textContent="PARTNER / STAGE "+stage;
+
+  const status=[
+    "きみと一緒に成長するよ！",
+    "しっぽも耳も大きくなったよ！",
+    "すごい力が使えるようになったよ！"
+  ];
+
+  document.getElementById("partnerStatus").textContent=status[stage-1];
+
+  const designs=[
+    `
+    <ellipse cx="100" cy="151" rx="48" ry="7" fill="#0b1225" opacity=".5"/>
+    <path d="M126 125 Q178 125 164 91 Q151 71 135 91" fill="#38bdf8" stroke="#bae6fd" stroke-width="5"/>
+    <path d="M65 68 L54 15 Q80 24 91 59" fill="#0284c7" stroke="#7dd3fc" stroke-width="4"/>
+    <path d="M135 68 L146 15 Q120 24 109 59" fill="#0284c7" stroke="#7dd3fc" stroke-width="4"/>
+    <path d="M65 48 L62 27 L79 53 M135 48 L138 27 L121 53" fill="#fda4af"/>
+    <ellipse cx="100" cy="105" rx="48" ry="43" fill="#0284c7" stroke="#7dd3fc" stroke-width="4"/>
+    <ellipse cx="100" cy="121" rx="31" ry="23" fill="#e0f2fe"/>
+    `,
+    `
+    <ellipse cx="100" cy="151" rx="52" ry="7" fill="#0b1225" opacity=".5"/>
+    <path d="M130 125 Q190 125 177 82 Q167 59 146 79 Q175 102 148 112" fill="#2563eb" stroke="#7dd3fc" stroke-width="5"/>
+    <path d="M60 78 L37 7 Q80 15 91 59" fill="#0369a1" stroke="#7dd3fc" stroke-width="5"/>
+    <path d="M140 78 L163 7 Q120 15 109 59" fill="#0369a1" stroke="#7dd3fc" stroke-width="5"/>
+    <path d="M49 43 L43 18 L70 48 M151 43 L157 18 L130 48" fill="#fda4af"/>
+    <ellipse cx="100" cy="104" rx="53" ry="47" fill="#0284c7" stroke="#7dd3fc" stroke-width="4"/>
+    <ellipse cx="100" cy="121" rx="35" ry="25" fill="#e0f2fe"/>
+    <path d="M100 59 L91 43 L100 30 L109 43Z" fill="#facc15" stroke="#fef3c7" stroke-width="2"/>
+    `,
+    `
+    <ellipse cx="100" cy="151" rx="60" ry="8" fill="#0b1225" opacity=".5"/>
+    <path d="M130 124 Q195 136 180 76 Q169 48 145 71 Q180 102 148 111" fill="#2563eb" stroke="#bae6fd" stroke-width="5"/>
+    <path d="M62 76 L31 0 Q79 11 92 58" fill="#1d4ed8" stroke="#bae6fd" stroke-width="5"/>
+    <path d="M138 76 L169 0 Q121 11 108 58" fill="#1d4ed8" stroke="#bae6fd" stroke-width="5"/>
+    <path d="M43 39 L38 13 L72 48 M157 39 L162 13 L128 48" fill="#f9a8d4"/>
+    <ellipse cx="100" cy="104" rx="57" ry="49" fill="#0369a1" stroke="#bae6fd" stroke-width="5"/>
+    <ellipse cx="100" cy="124" rx="38" ry="26" fill="#e0f2fe"/>
+    <path d="M100 57 L87 37 L100 13 L113 37Z" fill="#facc15" stroke="#fef3c7" stroke-width="3"/>
+    <path d="M85 61 L100 72 L115 61" fill="none" stroke="#facc15" stroke-width="4"/>
+    `
+  ];
+
+  let design=designs[stage-1];
+  const p=data.partnerParts;
+
+  design=design.replace(/#0284c7|#0369a1|#1d4ed8/g,p.color);
+
+  let face="";
+
+  if(currentExpression==="normal"){
+    face=`
+      <ellipse cx="82" cy="96" rx="6" ry="8" fill="${p.eyeColor}"/>
+      <ellipse cx="118" cy="96" rx="6" ry="8" fill="${p.eyeColor}"/>
+      <path d="M94 109 Q100 115 106 109" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+    `;
+  }else if(currentExpression==="happy"){
+    face=`
+      <path d="M76 97 Q82 86 88 97" fill="none" stroke="${p.eyeColor}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M112 97 Q118 86 124 97" fill="none" stroke="${p.eyeColor}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M91 109 Q100 122 109 109" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+    `;
+  }else if(currentExpression==="wink"){
+    face=`
+      <ellipse cx="82" cy="96" rx="6" ry="8" fill="${p.eyeColor}"/>
+      <path d="M110 97 Q118 88 126 97" fill="none" stroke="${p.eyeColor}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M91 109 Q100 120 109 109" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+    `;
+  }else if(currentExpression==="excited"){
+    face=`
+      <circle cx="82" cy="96" r="8" fill="${p.eyeColor}"/>
+      <circle cx="118" cy="96" r="8" fill="${p.eyeColor}"/>
+      <circle cx="84" cy="93" r="3" fill="white"/>
+      <circle cx="120" cy="93" r="3" fill="white"/>
+      <ellipse cx="100" cy="114" rx="8" ry="10" fill="#0f172a"/>
+    `;
+  }else{
+    face=`
+      <path d="M76 96 Q82 103 88 96" fill="none" stroke="${p.eyeColor}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M112 96 Q118 103 124 96" fill="none" stroke="${p.eyeColor}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M94 113 Q100 109 106 113" fill="none" stroke="#0f172a" stroke-width="3"/>
+    `;
+  }
+
+  const muzzle=`
+    <ellipse cx="100" cy="121" rx="31" ry="23" fill="#e0f2fe"/>
+    <ellipse cx="68" cy="109" rx="7" ry="4" fill="#f9a8d4"/>
+    <ellipse cx="132" cy="109" rx="7" ry="4" fill="#f9a8d4"/>
+    <ellipse cx="73" cy="142" rx="14" ry="9" fill="${p.color}"/>
+    <ellipse cx="127" cy="142" rx="14" ry="9" fill="${p.color}"/>
+  `;
+
+  let accessory="";
+
+  if(p.accessory==="ribbon"){
+    accessory=`<path d="M100 65 Q75 37 66 57 Q65 78 100 70 Q135 78 134 57 Q125 37 100 65" fill="#f472b6" stroke="white" stroke-width="3"/>`;
+  }
+
+  if(p.accessory==="crown"){
+    accessory=`<path d="M72 53 L72 27 L90 43 L100 15 L110 43 L128 27 L128 53 Z" fill="#facc15" stroke="#fff7cc" stroke-width="3"/>`;
+  }
+
+  if(p.accessory==="star"){
+    accessory=`<path d="M100 12 L108 34 L132 34 L113 49 L120 72 L100 58 L80 72 L87 49 L68 34 L92 34 Z" fill="#facc15" stroke="white" stroke-width="3"/>`;
+  }
+
+  art.innerHTML=design+muzzle+face+accessory;
+}
+
+// ========================================
+// 11. ストップウォッチ・集中タイマー
+// ========================================
+
+let timerMode="stopwatch";
+let studyRunning=false;
+let timerInterval=null;
+let stopwatchSeconds=0;
+let countdownSeconds=25*60;
+let initialCountdownSeconds=25*60;
+let lastStudyRewardMinute=0;
+
+function formatTime(seconds){
+  const h=Math.floor(seconds/3600);
+  const m=Math.floor((seconds%3600)/60);
+  const s=seconds%60;
+
+  return [h,m,s].map(n=>String(n).padStart(2,"0")).join(":");
+}
+
+function switchTimerMode(mode){
+  if(studyRunning){
+    speak("タイマーを一時停止してから切り替えてね！","normal");
+    return;
+  }
+
+  timerMode=mode;
+
+  document.getElementById("stopwatchTab").classList.toggle("active",mode==="stopwatch");
+  document.getElementById("countdownTab").classList.toggle("active",mode==="countdown");
+  document.getElementById("timerSettings").style.display=mode==="countdown"?"flex":"none";
+
+  updateTimerDisplay();
+}
+
+function applyTimerSetting(){
+  if(studyRunning)return;
+
+  const input=document.getElementById("timerMinutes");
+  const minutes=Math.floor(Number(input.value));
+
+  if(!Number.isFinite(minutes)||minutes<1||minutes>180){
+    speak("1分から180分の間で設定してね！","normal");
+    return;
+  }
+
+  initialCountdownSeconds=minutes*60;
+  countdownSeconds=initialCountdownSeconds;
+  updateTimerDisplay();
+  speak(minutes+"分の集中タイマーをセットしたよ！","happy");
+}
+
+function startStudy(){
+  if(studyRunning)return;
+
+  if(timerMode==="countdown"&&countdownSeconds<=0){
+    countdownSeconds=initialCountdownSeconds;
+  }
+
+  studyRunning=true;
+  lastExpressionChange=Date.now();
+
+  document.getElementById("timerStatus").textContent="集中中！ルミが応援しているよ！";
+  document.getElementById("timerStart").textContent="● 勉強中";
+
+  currentExpression="happy";
+  speak("勉強スタート！一緒に頑張ろう！","happy");
+
+  timerInterval=setInterval(tickStudy,1000);
+  updateTimerDisplay();
+}
+
+function pauseStudy(){
+  if(!studyRunning)return;
+
+  studyRunning=false;
+  clearInterval(timerInterval);
+  timerInterval=null;
+
+  document.getElementById("timerStatus").textContent="一時停止中";
+  document.getElementById("timerStart").textContent="▶ 再開";
+
+  speak("お疲れさま！少し休憩してもいいよ！","happy");
+  save();
+  updateTimerDisplay();
+}
+
+function resetStudy(){
+  studyRunning=false;
+  clearInterval(timerInterval);
+  timerInterval=null;
+
+  if(timerMode==="stopwatch"){
+    stopwatchSeconds=0;
+  }else{
+    countdownSeconds=initialCountdownSeconds;
+  }
+
+  document.getElementById("timerStatus").textContent="勉強を始めよう！";
+  document.getElementById("timerStart").textContent="▶ スタート";
+
+  updateTimerDisplay();
+  speak("準備ができたらまた始めよう！","normal");
+}
+
+function tickStudy(){
+  if(!studyRunning)return;
+
+  if(timerMode==="stopwatch"){
+    stopwatchSeconds++;
+  }else{
+    countdownSeconds--;
+
+    if(countdownSeconds<=0){
+      countdownSeconds=0;
+      finishCountdown();
+      return;
+    }
+  }
+
+  data.totalStudySeconds++;
+  data.todayStudySeconds++;
+
+  // 勉強1分ごとに2XP
+  const studyMinutes=Math.floor(data.totalStudySeconds/60);
+  const previousMinutes=lastStudyRewardMinute;
+
+  if(studyMinutes>previousMinutes){
+    const earned=studyMinutes-previousMinutes;
+    lastStudyRewardMinute=studyMinutes;
+    data.studyXP+=earned*2;
+
+    // 勉強XPは合計経験値にも反映
+    gainXP(earned*2);
+
+    if(earned>0){
+      document.getElementById("studyRewardInfo").textContent=
+        "勉強を続けているね！ +" +(earned*2)+" XP！";
+    }
+  }
+
+  if(data.todayStudySeconds%10===0){
+    save();
+  }
+
+  updateTimerDisplay();
+  renderStudyStats();
+}
+
+function finishCountdown(){
+  studyRunning=false;
+  clearInterval(timerInterval);
+  timerInterval=null;
+
+  document.getElementById("timerStatus").textContent="🎉 集中タイマー終了！";
+  document.getElementById("timerStart").textContent="▶ スタート";
+
+  speak("タイマー終了！よく頑張ったね！少し休憩しよう！","excited");
+
+  save();
+  updateTimerDisplay();
+
+  alert("集中タイマー終了！お疲れさま！");
+}
+
+function updateTimerDisplay(){
+  const seconds=timerMode==="stopwatch"?stopwatchSeconds:countdownSeconds;
+
+  document.getElementById("timerDisplay").textContent=formatTime(seconds);
+
+  document.getElementById("timerStart").textContent=
+    studyRunning?"● 勉強中":"▶ スタート";
+
+  renderStudyStats();
+}
+
+function renderStudyStats(){
+  const todayMinutes=Math.floor(data.todayStudySeconds/60);
+  const totalMinutes=Math.floor(data.totalStudySeconds/60);
+
+  document.getElementById("todayStudy").textContent=
+    todayMinutes+"分";
+
+  document.getElementById("totalStudy").textContent=
+    Math.floor(totalMinutes/60)+"時間 "+(totalMinutes%60)+"分";
+
+  document.getElementById("studyXP").textContent=
+    data.studyXP+" XP";
+}
+
+// ========================================
+// 12. 画面描画
+// ========================================
+
+function render(){
+  document.getElementById("level").textContent=data.level;
+  document.getElementById("totalXP").textContent=data.totalXP+" XP";
+  document.getElementById("streak").textContent=data.streak;
+  document.getElementById("completed").textContent=data.completed;
+
+  const remaining=data.tasks.filter(t=>!t.done).length;
+  document.getElementById("remaining").textContent=remaining;
+
+  document.getElementById("xpBar").style.width=data.xp+"%";
+  document.getElementById("xpText").textContent=data.xp+" / 100 XP";
+
+  const list=document.getElementById("taskList");
+
+  if(data.tasks.length===0){
+    list.innerHTML=`<div class="empty">まだタスクがありません。<br>今日の目標を追加してみよう！</div>`;
+  }else{
+    list.innerHTML="";
+
+    data.tasks.forEach(task=>{
+      const row=document.createElement("div");
+      row.className="task"+(task.done?" done":"");
+
+      const checkbox=document.createElement("input");
+      checkbox.type="checkbox";
+      checkbox.checked=task.done;
+      checkbox.setAttribute("aria-label",task.text);
+      checkbox.addEventListener("change",()=>toggleTask(task.id));
+
+      const name=document.createElement("span");
+      name.className="task-name";
+      name.textContent=task.text;
+
+      const del=document.createElement("button");
+      del.className="delete-btn";
+      del.textContent="×";
+      del.setAttribute("aria-label","タスクを削除");
+      del.addEventListener("click",()=>deleteTask(task.id));
+
+      row.append(checkbox,name,del);
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("taskCount").textContent=
+    data.tasks.length?`全 ${data.tasks.length} 件 / 未完了 ${remaining} 件`:"";
+
+  const daily=document.getElementById("dailyBtn");
+  daily.disabled=data.lastDaily===today();
+  daily.textContent=daily.disabled
+    ?"✓ 今日のボーナスは獲得済み"
+    :"🎁 デイリーボーナス +20 XP";
+
+  const progress=data.totalXP%200;
+  const available=Math.floor(data.totalXP/200)-data.chestCount;
+  const chestReady=available>0;
+
+  document.getElementById("chestText").textContent=
+    chestReady?`開けられる宝箱：${available}個`:`次の宝箱まで ${200-progress} XP`;
+
+  document.getElementById("chestBar").style.width=
+    (chestReady?100:progress/2)+"%";
+
+  document.getElementById("chestBtn").disabled=!chestReady;
+  document.getElementById("chestBtn").textContent=
+    chestReady?"🎁 宝箱を開ける！":"まだ開けられないよ";
+
+  updateMission();
+  drawPartner();
+  renderCustomization();
+  renderStudyStats();
+}
+
+// ========================================
+// 13. キーボード操作・起動
+// ========================================
+
+document.getElementById("taskInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter")addTask();
+});
+
+load();
+
+// 今日の累計勉強時間から、次のXP獲得タイミングを復元
+lastStudyRewardMinute=Math.floor(data.totalStudySeconds/60);
+
+render();
+updateTimerDisplay();
+
+// ルミの定期的な表情変更・応援
+setInterval(partnerActivity,1000);
+
+</script>
+</body>
+</html>
